@@ -1,0 +1,9 @@
+Package: com.local.minibox
+Name: MiniBox
+Version: 0.1.0
+Architecture: iphoneos-arm
+Description: Ultra-lightweight TVBox/MacCMS JSON and M3U player for iOS 10
+Maintainer: Local
+Author: Local
+Section: Multimedia
+
