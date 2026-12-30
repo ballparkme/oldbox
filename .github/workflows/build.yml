@@ -5,23 +5,34 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install tools and Theos
+      - name: Install build dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
-          brew install ldid dpkg
-          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+          sudo apt-get update
+          sudo apt-get install -y git curl make perl fakeroot dpkg unzip tar xz-utils bzip2 zstd
+
+      - name: Install Theos and iOS 10.3 SDK
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          export THEOS="$HOME/theos"
+          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
+          bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"
           git clone --depth 1 https://github.com/theos/sdks.git /tmp/sdks
-          cp -r /tmp/sdks/iPhoneOS10.3.sdk "$HOME/theos/sdks/"
+          mkdir -p "$THEOS/sdks"
+          cp -r /tmp/sdks/iPhoneOS10.3.sdk "$THEOS/sdks/"
+          sed -i 's/\r$//' control layout/DEBIAN/postinst
           chmod 755 layout/DEBIAN/postinst
 
       - name: Build package
-        env:
-          THEOS: ${{ env.HOME }}/theos
         run: |
+          export THEOS="$HOME/theos"
           make package FINALPACKAGE=1
 
       - name: Upload deb
